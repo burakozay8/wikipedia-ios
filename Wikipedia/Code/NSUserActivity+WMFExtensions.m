@@ -62,15 +62,31 @@ __attribute__((annotate("returns_localized_nsstring"))) static inline NSString *
 + (instancetype)wmf_placesActivityWithURL:(NSURL *)activityURL {
     NSURLComponents *components = [NSURLComponents componentsWithURL:activityURL resolvingAgainstBaseURL:NO];
     NSURL *articleURL = nil;
+    NSNumber *lat = nil;
+    NSNumber *lon = nil;
+
     for (NSURLQueryItem *item in components.queryItems) {
         if ([item.name isEqualToString:@"WMFArticleURL"]) {
-            NSString *articleURLString = item.value;
-            articleURL = [NSURL URLWithString:articleURLString];
-            break;
+            articleURL = [NSURL URLWithString:item.value];
+        } else if ([item.name isEqualToString:@"lat"]) {
+            lat = wmf_DoubleFromQueryItem(item);
+        } else if ([item.name isEqualToString:@"lon"]) {
+            lon = wmf_DoubleFromQueryItem(item);
         }
     }
+
     NSUserActivity *activity = [self wmf_pageActivityWithName:@"Places"];
     activity.webpageURL = articleURL;
+
+    NSMutableDictionary *userInfo = [activity.userInfo mutableCopy] ?: [NSMutableDictionary new];
+    BOOL latValid = lat && lat.doubleValue >= -90.0 && lat.doubleValue <= 90.0;
+    BOOL lonValid = lon && lon.doubleValue >= -180.0 && lon.doubleValue <= 180.0;
+    if (latValid && lonValid) {
+        userInfo[@"lat"] = lat;
+        userInfo[@"lon"] = lon;
+    }
+    activity.userInfo = [userInfo copy];
+
     return activity;
 }
 
@@ -318,6 +334,26 @@ __attribute__((annotate("returns_localized_nsstring"))) static inline NSString *
         components.queryItems = @[item];
     }
     return components.URL;
+}
+
+// TODO: - Check static, func name again.
+static NSNumber *wmf_DoubleFromQueryItem(NSURLQueryItem *item) {
+    NSString *value = item.value;
+    if (!item.value || [item.value length] == 0) {
+        return nil;
+    }
+
+    NSCharacterSet *set = [[NSCharacterSet characterSetWithCharactersInString:@"0123456789+-."] invertedSet];
+    if ([item.value rangeOfCharacterFromSet:set].location != NSNotFound) {
+        return nil;
+    }
+
+    NSNumberFormatter *formatter = [[NSNumberFormatter alloc] init];
+    formatter.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
+    formatter.numberStyle = NSNumberFormatterDecimalStyle;
+
+    NSNumber *number = [formatter numberFromString:value];
+    return number;
 }
 
 @end
