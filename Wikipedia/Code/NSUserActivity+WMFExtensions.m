@@ -282,6 +282,14 @@ __attribute__((annotate("returns_localized_nsstring"))) static inline NSString *
     }
 }
 
+- (NSNumber *)wmf_latitude {
+    return self.userInfo[@"lat"];
+}
+
+- (NSNumber *)wmf_longitude {
+    return self.userInfo[@"lon"];
+}
+
 - (NSURL *)wmf_contentURL {
     return self.userInfo[@"WMFURL"];
 }
