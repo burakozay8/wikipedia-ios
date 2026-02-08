@@ -1275,7 +1275,6 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
         performDefaultSearch(withRegion: region)
     }
 
-
     func selectArticlePlace(_ articlePlace: ArticlePlace) {
         mapView.selectAnnotation(articlePlace, animated: articlePlace.identifier != previouslySelectedArticlePlaceIdentifier)
         previouslySelectedArticlePlaceIdentifier = articlePlace.identifier
