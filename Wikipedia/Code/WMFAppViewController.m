@@ -1305,6 +1305,15 @@ NSString *const WMFLanguageVariantAlertsLibraryVersion = @"WMFLanguageVariantAle
             [self dismissPresentedViewControllers];
             [self setSelectedIndex:WMFAppTabTypePlaces];
             [self.currentTabNavigationController popToRootViewControllerAnimated:animated];
+
+            NSNumber *lat = activity.wmf_latitude;
+            NSNumber *lon = activity.wmf_longitude;
+
+            if (lat && lon) {
+                [[self placesViewController] showLocationFromDeeplinkWithLatitude:lat longitude:lon];
+
+            }
+
             NSURL *articleURL = activity.wmf_linkURL;
             if (articleURL) {
                 // For "View on a map" action to succeed, view mode has to be set to map.
