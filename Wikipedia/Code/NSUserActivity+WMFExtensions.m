@@ -69,9 +69,9 @@ __attribute__((annotate("returns_localized_nsstring"))) static inline NSString *
         if ([item.name isEqualToString:@"WMFArticleURL"]) {
             articleURL = [NSURL URLWithString:item.value];
         } else if ([item.name isEqualToString:@"lat"]) {
-            lat = wmf_DoubleFromQueryItem(item);
+            lat = [self wmf_numberFromQueryItem:item];
         } else if ([item.name isEqualToString:@"lon"]) {
-            lon = wmf_DoubleFromQueryItem(item);
+            lon = [self wmf_numberFromQueryItem:item];
         }
     }
 
@@ -344,15 +344,9 @@ __attribute__((annotate("returns_localized_nsstring"))) static inline NSString *
     return components.URL;
 }
 
-// TODO: - Check static, func name again.
-static NSNumber *wmf_DoubleFromQueryItem(NSURLQueryItem *item) {
++ (NSNumber *)wmf_numberFromQueryItem:(NSURLQueryItem *)item {
     NSString *value = item.value;
-    if (!item.value || [item.value length] == 0) {
-        return nil;
-    }
-
-    NSCharacterSet *set = [[NSCharacterSet characterSetWithCharactersInString:@"0123456789+-."] invertedSet];
-    if ([item.value rangeOfCharacterFromSet:set].location != NSNotFound) {
+    if (value.length == 0) {
         return nil;
     }
 
