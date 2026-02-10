@@ -1256,7 +1256,11 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
         viewMode = .map
     }
 
-    @objc func showLocationFromDeeplink(latitude: NSNumber, longitude: NSNumber) {
+    @objc func handleLocationDeeplink(latitude: NSNumber, longitude: NSNumber) {
+        loadViewIfNeeded()
+
+        updateViewModeToMap()
+
         let coordinates = CLLocationCoordinate2D(
             latitude: latitude.doubleValue,
             longitude: longitude.doubleValue

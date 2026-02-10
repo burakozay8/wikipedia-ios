@@ -1310,9 +1310,7 @@ NSString *const WMFLanguageVariantAlertsLibraryVersion = @"WMFLanguageVariantAle
             NSNumber *lon = activity.wmf_longitude;
 
             if (lat && lon) {
-                [[self placesViewController] loadViewIfNeeded];
-                [[self placesViewController] updateViewModeToMap];
-                [[self placesViewController] showLocationFromDeeplinkWithLatitude:lat longitude:lon];
+                [[self placesViewController] handleLocationDeeplinkWithLatitude:lat longitude:lon];
                 break;
             }
 
